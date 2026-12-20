@@ -1,1685 +1,223 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Context Readiness Scorecard - Making AI Work</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
-        
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            overflow: hidden;
-        }
-        
-        .header {
-            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
-            color: white;
-            padding: 40px 30px;
-            text-align: center;
-        }
-        
-        .header h1 {
-            font-size: 2em;
-            margin-bottom: 10px;
-            font-weight: 700;
-        }
-        
-        .header p {
-            font-size: 1.1em;
-            opacity: 0.95;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-        
-        .header .byline {
-            margin-top: 20px;
-            font-size: 0.95em;
-            opacity: 0.9;
-        }
-        
-        .header .byline a {
-            color: white;
-            text-decoration: underline;
-            font-weight: 500;
-        }
-        
-        .header .byline a:hover {
-            opacity: 0.8;
-        }
-        
-        .content {
-            padding: 40px 30px;
-        }
-        
-        .intro {
-            margin-bottom: 30px;
-            padding: 20px;
-            background: #f8fafc;
-            border-left: 4px solid #3b82f6;
-            border-radius: 4px;
-        }
-        
-        .intro h2 {
-            color: #1e3a8a;
-            margin-bottom: 10px;
-        }
-        
-        .dimension {
-            margin-bottom: 40px;
-            padding: 25px;
-            background: #f8fafc;
-            border-radius: 8px;
-            border: 1px solid #e2e8f0;
-        }
-        
-        .dimension h3 {
-            color: #1e3a8a;
-            margin-bottom: 8px;
-            font-size: 1.3em;
-        }
-        
-        .dimension-desc {
-            color: #64748b;
-            margin-bottom: 20px;
-            font-size: 0.95em;
-        }
-        
-        .question {
-            margin-bottom: 25px;
-            padding: 15px;
-            background: white;
-            border-radius: 6px;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-        }
-        
-        .question-text {
-            font-weight: 500;
-            margin-bottom: 15px;
-            color: #334155;
-            font-size: 1em;
-        }
-        
-        .likert-scale {
-            display: flex;
-            justify-content: space-between;
-            gap: 8px;
-        }
-        
-        .likert-option {
-            flex: 1;
-            text-align: center;
-        }
-        
-        .likert-option input[type="radio"] {
-            display: none;
-        }
-        
-        .likert-option label {
-            display: block;
-            padding: 12px 8px;
-            background: white;
-            border: 2px solid #e2e8f0;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: all 0.2s;
-            font-size: 0.9em;
-            font-weight: 500;
-            min-height: 48px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        
-        .likert-option input[type="radio"]:checked + label {
-            background: #3b82f6;
-            color: white;
-            border-color: #3b82f6;
-            font-weight: 600;
-            box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3);
-        }
-        
-        .likert-option label:hover {
-            border-color: #3b82f6;
-            background: #eff6ff;
-        }
-        
-        .likert-option input[type="radio"]:checked + label:hover {
-            background: #2563eb;
-        }
-        
-        .likert-labels {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 8px;
-            font-size: 0.85em;
-            color: #64748b;
-            font-weight: 500;
-        }
-        
-        /* Mobile labels - hidden by default, shown on mobile */
-        .mobile-label {
-            display: none;
-            text-align: center;
-            font-size: 0.75em;
-            color: #64748b;
-            margin-top: 4px;
-            font-weight: 500;
-        }
-        
-        .calculate-btn {
-            width: 100%;
-            padding: 16px;
-            background: linear-gradient(135deg, #3b82f6 0%, #1e3a8a 100%);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 1.1em;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-            margin-top: 20px;
-            box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3);
-        }
-        
-        .calculate-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(59, 130, 246, 0.4);
-        }
-        
-        .calculate-btn:active {
-            transform: translateY(0);
-        }
-        
-        .calculate-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
-        }
-        
-        .results {
-            display: none;
-            margin-top: 40px;
-            padding: 30px;
-            background: #f8fafc;
-            border-radius: 8px;
-            border: 1px solid #e2e8f0;
-            opacity: 0;
-            transition: opacity 0.4s ease-in-out;
-        }
-        
-        .results.show {
-            display: block;
-            animation: fadeIn 0.5s ease-in-out forwards;
-        }
-        
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        
-        .results h2 {
-            color: #1e3a8a;
-            margin-bottom: 20px;
-            font-size: 1.8em;
-        }
-        
-        .chart-container {
-            max-width: 500px;
-            margin: 30px auto;
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        }
-        
-        .dimension-scores {
-            margin: 25px 0;
-        }
-        
-        .dimension-score {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 15px;
-            margin-bottom: 12px;
-            background: white;
-            border-radius: 6px;
-            border-left: 4px solid;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-        }
-        
-        .dimension-score.red {
-            border-left-color: #ef4444;
-        }
-        
-        .dimension-score.yellow {
-            border-left-color: #f59e0b;
-        }
-        
-        .dimension-score.green {
-            border-left-color: #10b981;
-        }
-        
-        .score-label {
-            font-weight: 600;
-            color: #334155;
-        }
-        
-        .score-value {
-            font-size: 1.3em;
-            font-weight: 700;
-            padding: 5px 15px;
-            border-radius: 4px;
-            background: #f8fafc;
-        }
-        
-        .score-value.red {
-            color: #ef4444;
-        }
-        
-        .score-value.yellow {
-            color: #f59e0b;
-        }
-        
-        .score-value.green {
-            color: #10b981;
-        }
-        
-        .interpretation {
-            margin-top: 30px;
-            padding: 25px;
-            background: white;
-            border-radius: 8px;
-            line-height: 1.8;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        }
-        
-        .interpretation h3 {
-            margin-bottom: 15px;
-            font-size: 1.3em;
-        }
-        
-        .interpretation p {
-            margin-bottom: 15px;
-        }
-        
-        .interpretation ul {
-            margin-left: 20px;
-            margin-top: 10px;
-        }
-        
-        .interpretation li {
-            margin-bottom: 8px;
-        }
-        
-        .action-buttons {
-            display: flex;
-            gap: 15px;
-            margin-top: 30px;
-        }
-        
-        .action-buttons button {
-            flex: 1;
-            padding: 14px;
-            border: none;
-            border-radius: 6px;
-            font-size: 1em;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        
-        .download-btn {
-            background: #10b981;
-            color: white;
-        }
-        
-        .download-btn:hover {
-            background: #059669;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(16, 185, 129, 0.3);
-        }
-        
-        .reset-btn {
-            background: #64748b;
-            color: white;
-        }
-        
-        .reset-btn:hover {
-            background: #475569;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(100, 116, 139, 0.3);
-        }
-        
-        .footer {
-            margin-top: 40px;
-            padding: 30px;
-            background: #1e293b;
-            color: white;
-            text-align: center;
-        }
-        
-        .footer p {
-            margin-bottom: 10px;
-            opacity: 0.9;
-        }
-        
-        .footer a {
-            color: #60a5fa;
-            text-decoration: none;
-            font-weight: 500;
-        }
-        
-        .footer a:hover {
-            text-decoration: underline;
-        }
-        
-        /* Mobile optimizations */
-        @media (max-width: 768px) {
-            body {
-                padding: 10px;
-            }
-            
-            .header {
-                padding: 30px 20px;
-            }
-            
-            .header h1 {
-                font-size: 1.5em;
-            }
-            
-            .header p {
-                font-size: 0.95em;
-            }
-            
-            .content {
-                padding: 25px 20px;
-            }
-            
-            .dimension {
-                padding: 20px 15px;
-            }
-            
-            .dimension h3 {
-                font-size: 1.15em;
-            }
-            
-            .question {
-                padding: 12px;
-            }
-            
-            .question-text {
-                font-size: 0.95em;
-                margin-bottom: 12px;
-            }
-            
-            /* Hide desktop labels on mobile */
-            .likert-labels {
-                display: none;
-            }
-            
-            /* Show mobile labels */
-            .mobile-label {
-                display: block;
-            }
-            
-            /* Stack Likert scale vertically on very small screens */
-            .likert-scale {
-                gap: 6px;
-            }
-            
-            .likert-option label {
-                padding: 10px 6px;
-                font-size: 0.85em;
-            }
-            
-            .calculate-btn {
-                font-size: 1em;
-                padding: 14px;
-            }
-            
-            .results {
-                padding: 20px 15px;
-            }
-            
-            .results h2 {
-                font-size: 1.4em;
-            }
-            
-            .chart-container {
-                padding: 15px;
-            }
-            
-            .dimension-score {
-                padding: 12px;
-            }
-            
-            .score-label {
-                font-size: 0.9em;
-            }
-            
-            .score-value {
-                font-size: 1.1em;
-                padding: 4px 10px;
-            }
-            
-            .interpretation {
-                padding: 20px 15px;
-            }
-            
-            .interpretation h3 {
-                font-size: 1.15em;
-            }
-            
-            .action-buttons {
-                flex-direction: column;
-                gap: 10px;
-            }
-            
-            .action-buttons button {
-                padding: 12px;
-            }
-            
-            .footer {
-                padding: 25px 20px;
-                font-size: 0.9em;
-            }
-        }
-        
-        /* Very small screens - stack Likert options */
-        @media (max-width: 480px) {
-            .likert-scale {
-                flex-direction: column;
-                gap: 8px;
-            }
-            
-            .likert-option {
-                width: 100%;
-            }
-            
-            .likert-option label {
-                padding: 12px;
-                font-size: 0.9em;
-            }
-            
-            /* Show labels inline on stacked layout */
-            .mobile-label {
-                display: inline-block;
-                margin-left: 8px;
-            }
-        }
-        
-        /* Print styles */
-        @media print {
-            body {
-                background: white;
-                padding: 0;
-            }
-            
-            .container {
-                box-shadow: none;
-            }
-            
-            .calculate-btn,
-            .action-buttons {
-                display: none;
-            }
-            
-            .dimension,
-            .question {
-                page-break-inside: avoid;
-            }
-        }
-
-        /* series nav bar */
-        .series-nav {
-            position: sticky;
-            top: 0;
-            z-index: 200;
-            background: #ffffff;
-            border-bottom: 1px solid #e2e8f0;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-            font-family: 'Figtree', -apple-system, sans-serif;
-        }
-        .series-nav-inner {
-            max-width: 960px;
-            margin: 0 auto;
-            padding: 0 24px;
-            height: 48px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-        }
-        .series-nav-tag {
-            font-size: 12px;
-            color: #64748b;
-            font-family: 'IBM Plex Mono', monospace;
-            letter-spacing: 0.03em;
-        }
-        .series-nav-tag a { color: #2563eb; text-decoration: none; }
-        .series-nav-tag a:hover { text-decoration: underline; }
-        .series-nav-btn {
-            font-size: 12px;
-            font-weight: 500;
-            padding: 5px 14px;
-            border-radius: 6px;
-            border: 1px solid #e2e8f0;
-            background: #ffffff;
-            color: #334155;
-            cursor: pointer;
-            text-decoration: none;
-            transition: all 0.15s;
-            white-space: nowrap;
-        }
-        .series-nav-btn:hover {
-            border-color: #2563eb;
-            color: #2563eb;
-            background: #eff6ff;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Context Readiness Scorecard - Making AI Work</title>
+<meta name="description" content="Part 1 of the Making AI Work series by Thomas Larson. Rate 16 statements across data, alignment, architecture and governance to see how ready your organization is to give AI the context it needs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0e0e0e,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#d9d9d9,#2e2e2e);--soft:light-dark(#f3f3f3,#1a1a1a);--red:#e4002b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{border-top:10px solid var(--ink)}
+.kicker{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:600;color:var(--grey);font-size:15px}
+.kicker b{color:var(--red)}
+h1{font-stretch:112%;font-weight:800;font-size:clamp(34px,5.4vw,52px);line-height:1.05;margin:14px 0 12px;letter-spacing:-.01em}
+.lede{max-width:62ch;font-size:17px;margin:0}
+.stat{margin-top:18px;max-width:62ch;font-size:15px;color:var(--grey)}
+.stat strong{color:var(--ink)}
+.mock{display:inline-block;margin-top:14px;font-size:13px;color:var(--grey);border:1px solid var(--line);padding:3px 8px}
+main.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
+@media(min-width:900px){main.grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}aside{position:sticky;top:20px;align-self:start}}
+section.dim{border-top:4px solid var(--ink);padding-top:14px;margin-bottom:34px}
+.dh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:baseline}
+.num{font-stretch:125%;font-weight:800;font-size:56px;line-height:.9;grid-row:span 2}
+.dh h2{margin:0;font-size:22px;line-height:1.2;font-weight:800}
+.dh p{margin:0;font-size:15px;color:var(--grey)}
+fieldset{border:0;border-bottom:1px solid var(--line);margin:0;padding:16px 0}
+legend{padding:0;font-weight:600;font-size:16px;margin-bottom:10px}
+.opts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.opts label{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;padding:6px 4px;background:var(--soft);cursor:pointer;text-align:center;font-size:13px;line-height:1.2;border:2px solid transparent}
+.opts label b{font-size:18px;font-stretch:120%;font-weight:800}
+.opts input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.opts label:has(input:checked){background:var(--ink);color:var(--bg)}
+.opts label:has(input:focus-visible){border-color:var(--red)}
+.card{border-top:10px solid var(--red);background:var(--soft);padding:20px}
+.score{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big{font-stretch:125%;font-weight:800;font-size:clamp(64px,10vw,96px);line-height:.9}
+.of{color:var(--grey);font-weight:600}
+.bandname{font-size:24px;font-weight:800;margin:10px 0 4px}
+.bandtxt{margin:0 0 16px;font-size:15px}
+.rows{display:grid;gap:12px;margin:0 0 18px}
+.row .lab{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
+.row .lab span:last-child{color:var(--grey);font-weight:500}
+.track{height:12px;background:var(--line);margin-top:4px}
+.fill{height:100%;background:var(--ink);transition:width .25s}
+.row.weak .fill{background:var(--red)}
+.row.weak .lab span:first-child::after{content:" · weakest";color:var(--red)}
+.next{border-top:1px solid var(--line);padding-top:14px;font-size:15px}
+.next h3{margin:0 0 6px;font-size:17px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;font:700 16px Archivo,sans-serif;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.small{font-size:13px;color:var(--grey);margin:10px 0 0}
+.key{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0;border-top:4px solid var(--ink)}
+.key div{padding:14px 16px 16px 0;border-bottom:1px solid var(--line)}
+.key b{display:block;font-stretch:120%;font-size:28px;font-weight:800;line-height:1.1}
+.key span{font-weight:700}
+.key p{margin:4px 0 0;font-size:15px;color:var(--grey)}
+.key div.on b{color:var(--red)}
+h2.sec{font-size:clamp(26px,3.4vw,34px);line-height:1.05;margin:0 0 16px;font-weight:800;font-stretch:112%}
+.src{font-size:14px;color:var(--grey);max-width:80ch}
+.src li{margin-bottom:6px}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--grey)}
+footer a{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+@media(max-width:480px){.opts label{font-size:12px;min-height:60px}.num{font-size:44px}}
+</style>
 </head>
 <body>
-<nav class="series-nav">
-  <div class="series-nav-inner">
-    <div class="series-nav-tag">
-      Part of <strong>Making AI Work</strong> by
-      <a href="https://www.linkedin.com/in/thomas-larson-211a1981/" target="_blank">Thomas Larson</a>
-      &nbsp;&middot;&nbsp; Part 1 of 5
+<header class="band"><div class="wrap">
+  <div class="kicker"><span><b>Making AI Work</b></span><span>Part 1 of 5</span><span>Thomas Larson</span></div>
+  <h1>Is your organization ready to give AI the context it needs?</h1>
+  <p class="lede">Rate 16 statements across four areas. Your score, your readiness band and your weakest layer update as you go. Answers stay in your browser; nothing is sent anywhere.</p>
+  <p class="stat">MIT’s 2025 <em>GenAI Divide</em> report found <strong>about 95% of enterprise generative AI pilots</strong> show no measurable P&amp;L impact. The gap is rarely the model. It’s the context the model is given.</p>
+</div></header>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+<main class="grid">
+  <div id="qs"></div>
+  <aside>
+    <div class="card" aria-live="polite">
+      <div class="score"><span class="big" id="total">0</span><span class="of">of 100</span></div>
+      <div class="bandname" id="bandname"></div>
+      <p class="bandtxt" id="bandtxt"></p>
+      <div class="rows" id="rows"></div>
+      <div class="next">
+        <h3 id="nexth"></h3>
+        <div id="nextp"></div>
+        <div class="btns">
+          <button class="btn" type="button" id="dl">Download results (.txt)</button>
+          <a class="btn alt" href="context-stack.html">Open Part 2</a>
+          <button class="btn alt" type="button" id="copy">Copy</button>
+          <button class="btn alt" type="button" id="reset">Start over</button>
+        </div>
+        <p class="small" id="note">Import the download into Part 2, The Context Stack, to see a layer-by-layer readout.</p>
+      </div>
     </div>
-    <a href="context-stack.html" class="series-nav-btn">Part 2: The Context Stack &rarr;</a>
-  </div>
-</nav>
+  </aside>
+</main>
+</div></div>
 
-    <div class="container">
-        <div class="header">
-            <h1>Context Readiness Scorecard</h1>
-            <p>Assess your organization's readiness for enterprise AI that actually delivers ROI</p>
-            <div class="byline">
-                Part of the <strong>Making AI Work</strong> series by <a href="https://www.linkedin.com/in/thomas-larson-211a1981/" target="_blank">Thomas Larson</a>
-            </div>
-        </div>
-        
-        <div class="content">
-            <div class="intro">
-                <h2>Why This Matters</h2>
-                <p><strong>95% of AI pilots fail to deliver measurable ROI.</strong> The problem? Context readiness, not model capability. This diagnostic helps you understand where your organization stands across the four critical dimensions that separate AI leaders from laggards.</p>
-                <p style="margin-top: 15px;"><strong>Time to complete:</strong> 5-7 minutes | <strong>Questions:</strong> 16 | <strong>Your data stays private</strong> (nothing is sent to a server)</p>
-            </div>
-            
-            <form id="assessmentForm">
-                <!-- Dimension 1: Data Integration -->
-                <div class="dimension">
-                    <h3>1. Data Integration & Accessibility</h3>
-                    <p class="dimension-desc">Can AI actually access the information it needs, when it needs it?</p>
-                    
-                    <div class="question">
-                        <div class="question-text">1.1 How well are your critical data sources connected and accessible to AI systems?</div>
-                        <div class="likert-scale">
-                            <div class="likert-option">
-                                <input type="radio" name="q1_1" id="q1_1_1" value="1">
-                                <label for="q1_1_1">1</label>
-                                <div class="mobile-label">Siloed</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q1_1" id="q1_1_2" value="2">
-                                <label for="q1_1_2">2</label>
-                                <div class="mobile-label">Some APIs</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q1_1" id="q1_1_3" value="3">
-                                <label for="q1_1_3">3</label>
-                                <div class="mobile-label">Partially</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q1_1" id="q1_1_4" value="4">
-                                <label for="q1_1_4">4</label>
-                                <div class="mobile-label">Mostly</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q1_1" id="q1_1_5" value="5">
-                                <label for="q1_1_5">5</label>
-                                <div class="mobile-label">Fully</div>
-                            </div>
-                        </div>
-                        <div class="likert-labels">
-                            <span>Siloed systems, manual exports</span>
-                            <span>Partially connected</span>
-                            <span>Real-time, governed access</span>
-                        </div>
-                    </div>
-                    
-                    <div class="question">
-                        <div class="question-text">1.2 What is your data quality across key sources that AI would need to use?</div>
-                        <div class="likert-scale">
-                            <div class="likert-option">
-                                <input type="radio" name="q1_2" id="q1_2_1" value="1">
-                                <label for="q1_2_1">1</label>
-                                <div class="mobile-label">Poor</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q1_2" id="q1_2_2" value="2">
-                                <label for="q1_2_2">2</label>
-                                <div class="mobile-label">Basic</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q1_2" id="q1_2_3" value="3">
-                                <label for="q1_2_3">3</label>
-                                <div class="mobile-label">Moderate</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q1_2" id="q1_2_4" value="4">
-                                <label for="q1_2_4">4</label>
-                                <div class="mobile-label">Good</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q1_2" id="q1_2_5" value="5">
-                                <label for="q1_2_5">5</label>
-                                <div class="mobile-label">Excellent</div>
-                            </div>
-                        </div>
-                        <div class="likert-labels">
-                            <span>Inconsistent, unverified</span>
-                            <span>Validated in key areas</span>
-                            <span>Continuously monitored</span>
-                        </div>
-                    </div>
-                    
-                    <div class="question">
-                        <div class="question-text">1.3 Can your systems share context (relevant data and state information) in real-time across applications?</div>
-                        <div class="likert-scale">
-                            <div class="likert-option">
-                                <input type="radio" name="q1_3" id="q1_3_1" value="1">
-                                <label for="q1_3_1">1</label>
-                                <div class="mobile-label">No</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q1_3" id="q1_3_2" value="2">
-                                <label for="q1_3_2">2</label>
-                                <div class="mobile-label">Limited</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q1_3" id="q1_3_3" value="3">
-                                <label for="q1_3_3">3</label>
-                                <div class="mobile-label">Some</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q1_3" id="q1_3_4" value="4">
-                                <label for="q1_3_4">4</label>
-                                <div class="mobile-label">Mostly</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q1_3" id="q1_3_5" value="5">
-                                <label for="q1_3_5">5</label>
-                                <div class="mobile-label">Yes</div>
-                            </div>
-                        </div>
-                        <div class="likert-labels">
-                            <span>Batch only, delayed</span>
-                            <span>Some real-time</span>
-                            <span>Seamless, real-time</span>
-                        </div>
-                    </div>
-                    
-                    <div class="question">
-                        <div class="question-text">1.4 How fresh is the data available to AI systems?</div>
-                        <div class="likert-scale">
-                            <div class="likert-option">
-                                <input type="radio" name="q1_4" id="q1_4_1" value="1">
-                                <label for="q1_4_1">1</label>
-                                <div class="mobile-label">Days old</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q1_4" id="q1_4_2" value="2">
-                                <label for="q1_4_2">2</label>
-                                <div class="mobile-label">Hours</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q1_4" id="q1_4_3" value="3">
-                                <label for="q1_4_3">3</label>
-                                <div class="mobile-label">Minutes</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q1_4" id="q1_4_4" value="4">
-                                <label for="q1_4_4">4</label>
-                                <div class="mobile-label">Near real-time</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q1_4" id="q1_4_5" value="5">
-                                <label for="q1_4_5">5</label>
-                                <div class="mobile-label">Real-time</div>
-                            </div>
-                        </div>
-                        <div class="likert-labels">
-                            <span>Days old</span>
-                            <span>Hourly updates</span>
-                            <span>Real-time</span>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Dimension 2: Organizational Alignment -->
-                <div class="dimension">
-                    <h3>2. Organizational Alignment & Process Readiness</h3>
-                    <p class="dimension-desc">Does your organization understand what AI needs to succeed?</p>
-                    
-                    <div class="question">
-                        <div class="question-text">2.1 Do stakeholders understand what AI requires to deliver value?</div>
-                        <div class="likert-scale">
-                            <div class="likert-option">
-                                <input type="radio" name="q2_1" id="q2_1_1" value="1">
-                                <label for="q2_1_1">1</label>
-                                <div class="mobile-label">No</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q2_1" id="q2_1_2" value="2">
-                                <label for="q2_1_2">2</label>
-                                <div class="mobile-label">Minimal</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q2_1" id="q2_1_3" value="3">
-                                <label for="q2_1_3">3</label>
-                                <div class="mobile-label">Partial</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q2_1" id="q2_1_4" value="4">
-                                <label for="q2_1_4">4</label>
-                                <div class="mobile-label">Good</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q2_1" id="q2_1_5" value="5">
-                                <label for="q2_1_5">5</label>
-                                <div class="mobile-label">Strong</div>
-                            </div>
-                        </div>
-                        <div class="likert-labels">
-                            <span>Confusion/skepticism</span>
-                            <span>Some understanding</span>
-                            <span>Strong alignment</span>
-                        </div>
-                    </div>
-                    
-                    <div class="question">
-                        <div class="question-text">2.2 Are your workflows and business processes documented?</div>
-                        <div class="likert-scale">
-                            <div class="likert-option">
-                                <input type="radio" name="q2_2" id="q2_2_1" value="1">
-                                <label for="q2_2_1">1</label>
-                                <div class="mobile-label">No</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q2_2" id="q2_2_2" value="2">
-                                <label for="q2_2_2">2</label>
-                                <div class="mobile-label">Minimal</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q2_2" id="q2_2_3" value="3">
-                                <label for="q2_2_3">3</label>
-                                <div class="mobile-label">Partial</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q2_2" id="q2_2_4" value="4">
-                                <label for="q2_2_4">4</label>
-                                <div class="mobile-label">Good</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q2_2" id="q2_2_5" value="5">
-                                <label for="q2_2_5">5</label>
-                                <div class="mobile-label">Comprehensive</div>
-                            </div>
-                        </div>
-                        <div class="likert-labels">
-                            <span>Tribal knowledge</span>
-                            <span>Key areas documented</span>
-                            <span>Comprehensive, maintained</span>
-                        </div>
-                    </div>
-                    
-                    <div class="question">
-                        <div class="question-text">2.3 Is there executive sponsorship for AI transformation?</div>
-                        <div class="likert-scale">
-                            <div class="likert-option">
-                                <input type="radio" name="q2_3" id="q2_3_1" value="1">
-                                <label for="q2_3_1">1</label>
-                                <div class="mobile-label">No</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q2_3" id="q2_3_2" value="2">
-                                <label for="q2_3_2">2</label>
-                                <div class="mobile-label">Passive</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q2_3" id="q2_3_3" value="3">
-                                <label for="q2_3_3">3</label>
-                                <div class="mobile-label">Moderate</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q2_3" id="q2_3_4" value="4">
-                                <label for="q2_3_4">4</label>
-                                <div class="mobile-label">Active</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q2_3" id="q2_3_5" value="5">
-                                <label for="q2_3_5">5</label>
-                                <div class="mobile-label">Champion</div>
-                            </div>
-                        </div>
-                        <div class="likert-labels">
-                            <span>None</span>
-                            <span>Interested observer</span>
-                            <span>Active champion</span>
-                        </div>
-                    </div>
-                    
-                    <div class="question">
-                        <div class="question-text">2.4 How well defined are roles and responsibilities for AI initiatives?</div>
-                        <div class="likert-scale">
-                            <div class="likert-option">
-                                <input type="radio" name="q2_4" id="q2_4_1" value="1">
-                                <label for="q2_4_1">1</label>
-                                <div class="mobile-label">Unclear</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q2_4" id="q2_4_2" value="2">
-                                <label for="q2_4_2">2</label>
-                                <div class="mobile-label">Informal</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q2_4" id="q2_4_3" value="3">
-                                <label for="q2_4_3">3</label>
-                                <div class="mobile-label">Defined</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q2_4" id="q2_4_4" value="4">
-                                <label for="q2_4_4">4</label>
-                                <div class="mobile-label">Clear</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q2_4" id="q2_4_5" value="5">
-                                <label for="q2_4_5">5</label>
-                                <div class="mobile-label">Dedicated</div>
-                            </div>
-                        </div>
-                        <div class="likert-labels">
-                            <span>Unclear</span>
-                            <span>Some definition</span>
-                            <span>Dedicated AI roles</span>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Dimension 3: System Architecture -->
-                <div class="dimension">
-                    <h3>3. System Architecture & Technical Foundation</h3>
-                    <p class="dimension-desc">Is your infrastructure ready to support context-rich AI?</p>
-                    
-                    <div class="question">
-                        <div class="question-text">3.1 Is your infrastructure architected to support AI context requirements?</div>
-                        <div class="likert-scale">
-                            <div class="likert-option">
-                                <input type="radio" name="q3_1" id="q3_1_1" value="1">
-                                <label for="q3_1_1">1</label>
-                                <div class="mobile-label">Legacy</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q3_1" id="q3_1_2" value="2">
-                                <label for="q3_1_2">2</label>
-                                <div class="mobile-label">Some updates</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q3_1" id="q3_1_3" value="3">
-                                <label for="q3_1_3">3</label>
-                                <div class="mobile-label">Partial</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q3_1" id="q3_1_4" value="4">
-                                <label for="q3_1_4">4</label>
-                                <div class="mobile-label">Mostly ready</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q3_1" id="q3_1_5" value="5">
-                                <label for="q3_1_5">5</label>
-                                <div class="mobile-label">Purpose-built</div>
-                            </div>
-                        </div>
-                        <div class="likert-labels">
-                            <span>Legacy systems</span>
-                            <span>Modernization underway</span>
-                            <span>AI-ready architecture</span>
-                        </div>
-                    </div>
-                    
-                    <div class="question">
-                        <div class="question-text">3.2 Are your APIs documented and standardized?</div>
-                        <div class="likert-scale">
-                            <div class="likert-option">
-                                <input type="radio" name="q3_2" id="q3_2_1" value="1">
-                                <label for="q3_2_1">1</label>
-                                <div class="mobile-label">No</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q3_2" id="q3_2_2" value="2">
-                                <label for="q3_2_2">2</label>
-                                <div class="mobile-label">Minimal</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q3_2" id="q3_2_3" value="3">
-                                <label for="q3_2_3">3</label>
-                                <div class="mobile-label">Partial</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q3_2" id="q3_2_4" value="4">
-                                <label for="q3_2_4">4</label>
-                                <div class="mobile-label">Mostly</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q3_2" id="q3_2_5" value="5">
-                                <label for="q3_2_5">5</label>
-                                <div class="mobile-label">Comprehensive</div>
-                            </div>
-                        </div>
-                        <div class="likert-labels">
-                            <span>Inconsistent/undocumented</span>
-                            <span>Some standardization</span>
-                            <span>Well-documented, versioned</span>
-                        </div>
-                    </div>
-                    
-                    <div class="question">
-                        <div class="question-text">3.3 Is scalability planned for in your technical architecture?</div>
-                        <div class="likert-scale">
-                            <div class="likert-option">
-                                <input type="radio" name="q3_3" id="q3_3_1" value="1">
-                                <label for="q3_3_1">1</label>
-                                <div class="mobile-label">No</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q3_3" id="q3_3_2" value="2">
-                                <label for="q3_3_2">2</label>
-                                <div class="mobile-label">Limited</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q3_3" id="q3_3_3" value="3">
-                                <label for="q3_3_3">3</label>
-                                <div class="mobile-label">Planned</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q3_3" id="q3_3_4" value="4">
-                                <label for="q3_3_4">4</label>
-                                <div class="mobile-label">Built-in</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q3_3" id="q3_3_5" value="5">
-                                <label for="q3_3_5">5</label>
-                                <div class="mobile-label">Enterprise-grade</div>
-                            </div>
-                        </div>
-                        <div class="likert-labels">
-                            <span>Not considered</span>
-                            <span>Roadmap exists</span>
-                            <span>Enterprise-scale ready</span>
-                        </div>
-                    </div>
-                    
-                    <div class="question">
-                        <div class="question-text">3.4 Do you have observability and monitoring for AI systems?</div>
-                        <div class="likert-scale">
-                            <div class="likert-option">
-                                <input type="radio" name="q3_4" id="q3_4_1" value="1">
-                                <label for="q3_4_1">1</label>
-                                <div class="mobile-label">None</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q3_4" id="q3_4_2" value="2">
-                                <label for="q3_4_2">2</label>
-                                <div class="mobile-label">Basic logs</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q3_4" id="q3_4_3" value="3">
-                                <label for="q3_4_3">3</label>
-                                <div class="mobile-label">Some metrics</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q3_4" id="q3_4_4" value="4">
-                                <label for="q3_4_4">4</label>
-                                <div class="mobile-label">Good dashboards</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q3_4" id="q3_4_5" value="5">
-                                <label for="q3_4_5">5</label>
-                                <div class="mobile-label">Comprehensive</div>
-                            </div>
-                        </div>
-                        <div class="likert-labels">
-                            <span>None</span>
-                            <span>Basic metrics</span>
-                            <span>Full observability stack</span>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Dimension 4: Governance -->
-                <div class="dimension">
-                    <h3>4. Governance & Quality Assurance</h3>
-                    <p class="dimension-desc">Can you ensure quality, compliance, and continuous improvement?</p>
-                    
-                    <div class="question">
-                        <div class="question-text">4.1 Are quality standards defined for AI outputs?</div>
-                        <div class="likert-scale">
-                            <div class="likert-option">
-                                <input type="radio" name="q4_1" id="q4_1_1" value="1">
-                                <label for="q4_1_1">1</label>
-                                <div class="mobile-label">None</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q4_1" id="q4_1_2" value="2">
-                                <label for="q4_1_2">2</label>
-                                <div class="mobile-label">Informal</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q4_1" id="q4_1_3" value="3">
-                                <label for="q4_1_3">3</label>
-                                <div class="mobile-label">Defined</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q4_1" id="q4_1_4" value="4">
-                                <label for="q4_1_4">4</label>
-                                <div class="mobile-label">Enforced</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q4_1" id="q4_1_5" value="5">
-                                <label for="q4_1_5">5</label>
-                                <div class="mobile-label">Automated</div>
-                            </div>
-                        </div>
-                        <div class="likert-labels">
-                            <span>No standards</span>
-                            <span>Documented standards</span>
-                            <span>Automated quality gates</span>
-                        </div>
-                    </div>
-                    
-                    <div class="question">
-                        <div class="question-text">4.2 Is there ongoing monitoring of AI system performance?</div>
-                        <div class="likert-scale">
-                            <div class="likert-option">
-                                <input type="radio" name="q4_2" id="q4_2_1" value="1">
-                                <label for="q4_2_1">1</label>
-                                <div class="mobile-label">None</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q4_2" id="q4_2_2" value="2">
-                                <label for="q4_2_2">2</label>
-                                <div class="mobile-label">Ad hoc</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q4_2" id="q4_2_3" value="3">
-                                <label for="q4_2_3">3</label>
-                                <div class="mobile-label">Regular reviews</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q4_2" id="q4_2_4" value="4">
-                                <label for="q4_2_4">4</label>
-                                <div class="mobile-label">Continuous</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q4_2" id="q4_2_5" value="5">
-                                <label for="q4_2_5">5</label>
-                                <div class="mobile-label">Real-time</div>
-                            </div>
-                        </div>
-                        <div class="likert-labels">
-                            <span>No monitoring</span>
-                            <span>Periodic reviews</span>
-                            <span>Real-time dashboards</span>
-                        </div>
-                    </div>
-                    
-                    <div class="question">
-                        <div class="question-text">4.3 Are improvement processes in place for AI systems?</div>
-                        <div class="likert-scale">
-                            <div class="likert-option">
-                                <input type="radio" name="q4_3" id="q4_3_1" value="1">
-                                <label for="q4_3_1">1</label>
-                                <div class="mobile-label">None</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q4_3" id="q4_3_2" value="2">
-                                <label for="q4_3_2">2</label>
-                                <div class="mobile-label">Reactive</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q4_3" id="q4_3_3" value="3">
-                                <label for="q4_3_3">3</label>
-                                <div class="mobile-label">Planned</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q4_3" id="q4_3_4" value="4">
-                                <label for="q4_3_4">4</label>
-                                <div class="mobile-label">Systematic</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q4_3" id="q4_3_5" value="5">
-                                <label for="q4_3_5">5</label>
-                                <div class="mobile-label">Self-improving</div>
-                            </div>
-                        </div>
-                        <div class="likert-labels">
-                            <span>React to problems</span>
-                            <span>Regular optimization cycles</span>
-                            <span>Continuous improvement loops</span>
-                        </div>
-                    </div>
-                    
-                    <div class="question">
-                        <div class="question-text">4.4 Do you have compliance and audit capabilities for AI?</div>
-                        <div class="likert-scale">
-                            <div class="likert-option">
-                                <input type="radio" name="q4_4" id="q4_4_1" value="1">
-                                <label for="q4_4_1">1</label>
-                                <div class="mobile-label">None</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q4_4" id="q4_4_2" value="2">
-                                <label for="q4_4_2">2</label>
-                                <div class="mobile-label">Minimal</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q4_4" id="q4_4_3" value="3">
-                                <label for="q4_4_3">3</label>
-                                <div class="mobile-label">Basic</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q4_4" id="q4_4_4" value="4">
-                                <label for="q4_4_4">4</label>
-                                <div class="mobile-label">Good</div>
-                            </div>
-                            <div class="likert-option">
-                                <input type="radio" name="q4_4" id="q4_4_5" value="5">
-                                <label for="q4_4_5">5</label>
-                                <div class="mobile-label">Comprehensive</div>
-                            </div>
-                        </div>
-                        <div class="likert-labels">
-                            <span>No audit trail</span>
-                            <span>Basic logging</span>
-                            <span>Full audit/compliance</span>
-                        </div>
-                    </div>
-                </div>
-                
-                <button type="submit" class="calculate-btn">Calculate Your Readiness Score</button>
-            </form>
-            
-            <div id="results" class="results">
-                <h2>Your Context Readiness Results</h2>
-                
-                <div class="chart-container">
-                    <canvas id="radarChart"></canvas>
-                </div>
-                
-                <div class="dimension-scores" id="scores"></div>
-                
-                <div class="interpretation" id="interpretation"></div>
-                
-                <div class="action-buttons">
-                    <button class="download-btn" onclick="downloadResults()">Download Results</button>
-                    <button class="reset-btn" onclick="resetAssessment()">Take Assessment Again</button>
-                </div>
-            </div>
-        </div>
-        
-        <div class="footer">
-            <p><strong>About Making AI Work</strong></p>
-            <p>A thought leadership series on closing the AI deployment-to-value gap through context engineering.</p>
-            <p>By <a href="https://www.linkedin.com/in/thomas-larson-211a1981/" target="_blank">Thomas Larson</a>, Enterprise AI Strategist</p>
-            <p style="margin-top: 15px; font-size: 0.9em; opacity: 0.8;">© 2026 All rights reserved. Your assessment data stays private and is never sent to a server.</p>
-        </div>
-    </div>
-    
-    <script>
-        let radarChart = null;
-        
-        const dimensionQuestions = {
-            'Data Integration': ['q1_1', 'q1_2', 'q1_3', 'q1_4'],
-            'Organizational Alignment': ['q2_1', 'q2_2', 'q2_3', 'q2_4'],
-            'System Architecture': ['q3_1', 'q3_2', 'q3_3', 'q3_4'],
-            'Governance': ['q4_1', 'q4_2', 'q4_3', 'q4_4']
-        };
-        
-        // Wait for DOM to be ready
-        document.addEventListener('DOMContentLoaded', function() {
-            const form = document.getElementById('assessmentForm');
-            
-            if (!form) {
-                console.error('Assessment form not found');
-                return;
-            }
-            
-            form.addEventListener('submit', function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                
-                console.log('Form submitted');
-                
-                try {
-                    // Validate all questions are answered
-                    const allQuestions = Object.values(dimensionQuestions).flat();
-                    const unanswered = [];
-                    
-                    for (const q of allQuestions) {
-                        const checked = document.querySelector(`input[name="${q}"]:checked`);
-                        if (!checked) {
-                            unanswered.push(q);
-                        }
-                    }
-                    
-                    if (unanswered.length > 0) {
-                        alert(`Please answer all questions before calculating your score. ${unanswered.length} question(s) remaining.`);
-                        // Scroll to first unanswered question
-                        const firstUnanswered = document.querySelector(`input[name="${unanswered[0]}"]`);
-                        if (firstUnanswered) {
-                            firstUnanswered.closest('.question').scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        }
-                        return false;
-                    }
-                    
-                    calculateScores();
-                    return false;
-                } catch (error) {
-                    console.error('Error in form submission:', error);
-                    alert('An error occurred. Please check the console for details.');
-                    return false;
-                }
-            });
-        });
-        
-        function calculateScores() {
-            const scores = {};
-            
-            // Calculate average score for each dimension
-            for (const [dimension, questions] of Object.entries(dimensionQuestions)) {
-                let total = 0;
-                for (const q of questions) {
-                    const value = parseInt(document.querySelector(`input[name="${q}"]:checked`).value);
-                    total += value;
-                }
-                scores[dimension] = (total / questions.length).toFixed(1);
-            }
-            
-            displayResults(scores);
-        }
-        
-        function displayResults(scores) {
-            const resultsDiv = document.getElementById('results');
-            const scoresDiv = document.getElementById('scores');
-            const interpretationDiv = document.getElementById('interpretation');
-            
-            // Clear previous results
-            scoresDiv.innerHTML = '';
-            
-            // Display dimension scores
-            for (const [dimension, score] of Object.entries(scores)) {
-                const rating = getRating(parseFloat(score));
-                scoresDiv.innerHTML += `
-                    <div class="dimension-score ${rating}">
-                        <span class="score-label">${dimension}</span>
-                        <span class="score-value ${rating}">${score}</span>
-                    </div>
-                `;
-            }
-            
-            // Create radar chart
-            createRadarChart(scores);
-            
-            // Generate interpretation
-            const interpretation = generateInterpretation(scores);
-            interpretationDiv.innerHTML = interpretation;
-            
-            // Show results
-            resultsDiv.classList.add('show');
-            resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-        
-        function getRating(score) {
-            if (score < 2.6) return 'red';
-            if (score < 4.0) return 'yellow';
-            return 'green';
-        }
-        
-        function createRadarChart(scores) {
-            const ctx = document.getElementById('radarChart').getContext('2d');
-            
-            if (radarChart) {
-                radarChart.destroy();
-            }
-            
-            radarChart = new Chart(ctx, {
-                type: 'radar',
-                data: {
-                    labels: Object.keys(scores),
-                    datasets: [{
-                        label: 'Your Scores',
-                        data: Object.values(scores).map(s => parseFloat(s)),
-                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
-                        borderColor: 'rgba(59, 130, 246, 1)',
-                        borderWidth: 2,
-                        pointBackgroundColor: 'rgba(59, 130, 246, 1)',
-                        pointBorderColor: '#fff',
-                        pointHoverBackgroundColor: '#fff',
-                        pointHoverBorderColor: 'rgba(59, 130, 246, 1)'
-                    }]
-                },
-                options: {
-                    scales: {
-                        r: {
-                            beginAtZero: true,
-                            max: 5,
-                            ticks: {
-                                stepSize: 1
-                            }
-                        }
-                    },
-                    plugins: {
-                        legend: {
-                            display: false
-                        }
-                    }
-                }
-            });
-        }
-        
-        function getDimensionInsight(dimension, level) {
-            const insights = {
-                'Data Integration & Accessibility': {
-                    'critical': 'Data architecture issues cause 70-85% of AI project failures. Your organization likely faces the "80/20 problem"—only 20% of business-critical information exists in structured, AI-accessible formats. This is your highest-priority gap.',
-                    'building': 'Improving data integration is your path to the 67% success rate of purchased solutions vs. 22% for internal builds. Focus on real-time integration and data quality validation.',
-                    'strong': 'Your data foundation enables the documented outcomes: 60% latency reduction, 40% infrastructure cost savings. Continue optimizing for real-time access and quality controls.'
-                },
-                'Organizational Alignment & Process': {
-                    'critical': 'Without organizational alignment, you\'re building technology solutions to people problems. BCG research shows transformation (70% of effort) matters more than technology (20%) or algorithms (10%). Most companies invert this ratio.',
-                    'building': 'Process documentation and stakeholder alignment will unlock your 2.5x adoption advantage. Well-engineered context reduces dependency on individual user competency—critical for scaling beyond power users.',
-                    'strong': 'Your organizational alignment explains your success. Continue investing in the "M-shaped supervisors" and "T-shaped experts" emerging as the new AI-enabled workforce structure.'
-                },
-                'System Architecture & Technical Foundation': {
-                    'critical': 'Architecture gaps create the "prompt lottery"—unacceptable quality variation based on individual user skill. 44% of quality issues stem from missing context, not model capability. This is where enterprises fail.',
-                    'building': 'Strengthening architecture will move you from 30% success rates to 90%+. Focus on the context stack: system instructions, memory, retrieved knowledge, tools, and structured outputs as orchestrated infrastructure.',
-                    'strong': 'Your architecture enables the 95%+ accuracy vs. 70% baseline that drives adoption. Model Context Protocol (MCP) adoption will further strengthen integration and vendor flexibility.'
-                },
-                'Governance & Quality Assurance': {
-                    'critical': 'Gartner predicts 40%+ of agentic AI projects will be canceled by 2027 due to inadequate risk controls. Governance isn\'t bureaucracy—it\'s the difference between production systems and abandoned pilots.',
-                    'building': 'Governance maturation will prepare you for regulated industry deployment. Finance and healthcare organizations deploying AI have solved the governance challenge you\'re now addressing.',
-                    'strong': 'Your governance framework enables trust at scale. Consider this competitive advantage: organizations can copy your models but not your institutional governance and quality controls.'
-                }
-            };
-            
-            return insights[dimension]?.[level] || `Focus on improving ${dimension} to strengthen your overall context readiness.`;
-        }
-        
-        function generateInterpretation(scores) {
-            // Get sorted dimensions (lowest to highest)
-            const sortedDimensions = Object.entries(scores)
-                .sort((a, b) => parseFloat(a[1]) - parseFloat(b[1]));
-            
-            const lowestDimension = sortedDimensions[0];
-            const secondLowest = sortedDimensions[1];
-            
-            const avgScore = Object.values(scores).reduce((a, b) => parseFloat(a) + parseFloat(b)) / 4;
-            
-            let overall = '';
-            let dimensionAnalysis = '';
-            let impactData = '';
-            let nextSteps = '';
-            
-            if (avgScore < 2.6) {
-                overall = '<h3 style="color: #ef4444;">Critical Gaps - High Risk of AI Failure</h3><p>Your organization faces significant context readiness challenges that place you among the <strong>60% of companies classified as "lagging"</strong> despite AI investment. Without addressing these fundamentals, your AI initiatives face the industry reality: <strong>95% of pilots fail to deliver measurable ROI</strong>, and you risk joining the 42% of organizations that abandoned most AI initiatives in 2025.</p>';
-                
-                dimensionAnalysis = `
-                    <div style="margin: 20px 0; padding: 15px; background: #fef2f2; border-left: 4px solid #ef4444; border-radius: 4px;">
-                        <h4 style="color: #991b1b; margin-bottom: 10px;">Critical Gap Analysis</h4>
-                        <p style="margin-bottom: 8px;"><strong>Primary Concern: ${lowestDimension[0]}</strong> (scored ${lowestDimension[1]}/5.0)</p>
-                        <p style="margin-bottom: 8px;"><strong>Secondary Concern: ${secondLowest[0]}</strong> (scored ${secondLowest[1]}/5.0)</p>
-                        <p style="color: #7f1d1d; font-size: 0.95em; margin-top: 12px;">
-                            ${getDimensionInsight(lowestDimension[0], 'critical')}
-                        </p>
-                    </div>
-                `;
-                
-                impactData = `
-                    <div style="margin: 20px 0; padding: 15px; background: #fffbeb; border-left: 4px solid #f59e0b; border-radius: 4px;">
-                        <h4 style="color: #92400e; margin-bottom: 10px;">What's At Stake</h4>
-                        <p style="margin-bottom: 6px;"><strong>Research shows organizations at your maturity level experience:</strong></p>
-                        <ul style="margin-left: 20px; color: #78350f;">
-                            <li>Only 20% of AI projects remain operational beyond 3 years (vs. 45% for high-maturity organizations)</li>
-                            <li>70-85% of AI failures trace to data architecture issues—not model capability</li>
-                            <li>Internal builds succeed only 22% of the time (vs. 67% for purchased solutions)</li>
-                            <li>User adoption rates remain below 30%, limiting any potential ROI</li>
-                        </ul>
-                    </div>
-                `;
-                
-                nextSteps = `
-                    <h3>Recommended Next Steps:</h3>
-                    <ol style="margin-left: 20px;">
-                        <li><strong>Executive Alignment First:</strong> Conduct stakeholder workshop using BCG's 70/20/10 framework—70% focus on people/transformation, 20% on data infrastructure, 10% on algorithms. Most organizations invert this ratio, which explains the 95% failure rate.</li>
-                        <li><strong>Stop the Bleeding:</strong> Pause new AI pilots until you address foundational gaps in ${lowestDimension[0]} and ${secondLowest[0]}. Each failed pilot erodes organizational confidence and wastes limited transformation capital.</li>
-                        <li><strong>Assign Accountability:</strong> Consider appointing an AI Product Owner or transformation lead—organizations with dedicated AI leadership report ~10% higher ROI on AI spend.</li>
-                        <li><strong>Start with Context Audit:</strong> Map your existing data sources, workflows, and institutional knowledge. MIT research shows 80% of business-critical information exists only in unstructured formats—this is your context engineering gap.</li>
-                    </ol>
-                `;
-                
-            } else if (avgScore < 4.0) {
-                overall = '<h3 style="color: #f59e0b;">Building Blocks in Place - Tactical Gaps Remain</h3><p>Your organization shows progress but sits in the middle 35% of companies—beyond lagging but not yet leading. You have building blocks for selective pilot success, but significant gaps will limit your ability to scale pilots into production systems. The critical question: can you close gaps before the <strong>widening AI maturity gap</strong> leaves you competing against organizations with superior contextual intelligence?</p>';
-                
-                dimensionAnalysis = `
-                    <div style="margin: 20px 0; padding: 15px; background: #fef3c7; border-left: 4px solid #f59e0b; border-radius: 4px;">
-                        <h4 style="color: #92400e; margin-bottom: 10px;">Gap Analysis</h4>
-                        <p style="margin-bottom: 8px;"><strong>Primary Focus Area: ${lowestDimension[0]}</strong> (scored ${lowestDimension[1]}/5.0)</p>
-                        <p style="margin-bottom: 8px;"><strong>Secondary Focus: ${secondLowest[0]}</strong> (scored ${secondLowest[1]}/5.0)</p>
-                        <p style="color: #78350f; font-size: 0.95em; margin-top: 12px;">
-                            ${getDimensionInsight(lowestDimension[0], 'building')}
-                        </p>
-                    </div>
-                `;
-                
-                impactData = `
-                    <div style="margin: 20px 0; padding: 15px; background: #dbeafe; border-left: 4px solid #3b82f6; border-radius: 4px;">
-                        <h4 style="color: #1e3a8a; margin-bottom: 10px;">Proven ROI at Your Maturity Level</h4>
-                        <p style="margin-bottom: 6px;"><strong>Organizations that address these gaps systematically achieve:</strong></p>
-                        <ul style="margin-left: 20px; color: #1e40af;">
-                            <li><strong>2.5x higher adoption rates</strong> when context engineering reduces the "prompt lottery" effect</li>
-                            <li><strong>40% reduction in AI prep time</strong> (documented in financial services)</li>
-                            <li><strong>45% ticket deflection</strong> in customer service implementations (Reddit case study)</li>
-                            <li><strong>Success rates improving from ~30% to 90%+</strong> after implementing context engineering principles</li>
-                        </ul>
-                        <p style="margin-top: 10px; color: #1e40af; font-size: 0.95em;">
-                            Note: Well-engineered context achieves <strong>95%+ accuracy</strong> vs. 70% for basic implementations—and users adopt high-accuracy systems while abandoning low-accuracy ones.
-                        </p>
-                    </div>
-                `;
-                
-                nextSteps = `
-                    <h3>Recommended Next Steps:</h3>
-                    <ol style="margin-left: 20px;">
-                        <li><strong>Targeted Improvement:</strong> Focus resources on strengthening ${lowestDimension[0]} and ${secondLowest[0]}. Use the 8-12-24 rule emerging among leaders: ship improvements in 8 weeks, measure in 12, scale in 24.</li>
-                        <li><strong>Document What Works:</strong> Your higher-scoring dimensions represent organizational strengths. Capture these as reusable patterns—institutional knowledge is your competitive moat, not model selection.</li>
-                        <li><strong>Strategic Pilot Selection:</strong> Choose use cases that work within current constraints rather than exposing gaps. Success builds confidence and funding for broader transformation.</li>
-                        <li><strong>Measurement Framework:</strong> Establish metrics beyond "models deployed"—track adoption rates, accuracy improvement, time savings, and user satisfaction. McKinsey's 1:1 rule: plan to spend $1 on adoption/scaling for every $1 on development.</li>
-                        <li><strong>Context Engineering Investment:</strong> Shift from prompt engineering (tactical, 5% of impact) to context engineering (strategic, 95% of impact). This is the discipline that separates pilots from production systems.</li>
-                    </ol>
-                `;
-                
-            } else {
-                overall = '<h3 style="color: #10b981;">Strong Foundation - Ready to Scale</h3><p>Your organization demonstrates context readiness capabilities that position you among the <strong>5% of "AI future-built" companies</strong>. Organizations at your maturity level report <strong>5x revenue increases and 3x cost reductions</strong> compared to lagging peers. You have the fundamentals in place to move from pilots to production systems that deliver measurable business value and create defensible competitive advantages through superior contextual intelligence.</p>';
-                
-                dimensionAnalysis = `
-                    <div style="margin: 20px 0; padding: 15px; background: #d1fae5; border-left: 4px solid #10b981; border-radius: 4px;">
-                        <h4 style="color: #065f46; margin-bottom: 10px;">Optimization Opportunities</h4>
-                        <p style="margin-bottom: 8px;"><strong>Refinement Area: ${lowestDimension[0]}</strong> (scored ${lowestDimension[1]}/5.0)</p>
-                        <p style="margin-bottom: 8px;"><strong>Secondary Focus: ${secondLowest[0]}</strong> (scored ${secondLowest[1]}/5.0)</p>
-                        <p style="color: #064e3b; font-size: 0.95em; margin-top: 12px;">
-                            ${getDimensionInsight(lowestDimension[0], 'strong')}
-                        </p>
-                    </div>
-                `;
-                
-                impactData = `
-                    <div style="margin: 20px 0; padding: 15px; background: #dbeafe; border-left: 4px solid #3b82f6; border-radius: 4px;">
-                        <h4 style="color: #1e3a8a; margin-bottom: 10px;">Expected Outcomes at Your Maturity Level</h4>
-                        <p style="margin-bottom: 6px;"><strong>Leaders at your readiness level consistently achieve:</strong></p>
-                        <ul style="margin-left: 20px; color: #1e40af;">
-                            <li><strong>$2.3M average annual savings</strong> from context-engineered AI systems</li>
-                            <li><strong>5x more value per user</strong> compared to basic implementations</li>
-                            <li><strong>77% positive ROI within first year</strong> (financial services benchmark)</li>
-                            <li><strong>60% reduction in data latency</strong> (European bank case study)</li>
-                            <li><strong>95%+ accuracy rates</strong> vs. 70% baseline, driving sustainable adoption</li>
-                        </ul>
-                        <p style="margin-top: 10px; color: #1e40af; font-size: 0.95em;">
-                            Key differentiator: You've moved from "trying things" to systematic context engineering—the discipline that creates competitive moats through institutional knowledge capture.
-                        </p>
-                    </div>
-                `;
-                
-                nextSteps = `
-                    <h3>Recommended Next Steps:</h3>
-                    <ol style="margin-left: 20px;">
-                        <li><strong>Scale Aggressively:</strong> You've proven the model—now expand successful pilots to broader organizational deployment. Leaders allocate 64% more IT budget to AI and move 2x faster on deployment.</li>
-                        <li><strong>Build Center of Excellence:</strong> Establish a context engineering capability center to maintain institutional knowledge, standardize best practices, and accelerate new use case deployment. This becomes your competitive moat.</li>
-                        <li><strong>Self-Improving Systems:</strong> Implement write-back memory cycles where every interaction strengthens contextual understanding. This creates the network effect: more usage → better context → more value → more usage.</li>
-                        <li><strong>Advanced Capabilities:</strong> Explore multi-agent orchestration, Model Context Protocol (MCP) implementations, and context-aware personalization—you have the foundation for frontier capabilities.</li>
-                        <li><strong>Strategic Differentiation:</strong> Your competitors can copy your models but not your organizational context. Continue investing in context engineering as strategic capability, not IT project.</li>
-                    </ol>
-                `;
-            }
-            
-            return overall + dimensionAnalysis + impactData + nextSteps;
-        }
-        
-        function downloadResults() {
-            const scores = {};
-            for (const [dimension, questions] of Object.entries(dimensionQuestions)) {
-                let total = 0;
-                for (const q of questions) {
-                    const value = parseInt(document.querySelector(`input[name="${q}"]:checked`).value);
-                    total += value;
-                }
-                scores[dimension] = (total / questions.length).toFixed(1);
-            }
-            
-            const avgScore = Object.values(scores).reduce((a, b) => parseFloat(a) + parseFloat(b)) / 4;
-            
-            let report = `CONTEXT READINESS SCORECARD - RESULTS
-============================================
+<div class="band" style="background:var(--soft)"><div class="wrap">
+  <h2 class="sec">What your score means</h2>
+  <div class="key" id="key"></div>
+  <p class="small">Score bands are a starting key. They’ll be checked against real pilot results from the first teams who take the Scorecard.</p>
+</div></div>
 
-Organization: [Your Company]
-Date: ${new Date().toLocaleDateString()}
-Completed by: [Your Name]
+<div class="band"><div class="wrap">
+  <h2 class="sec">Sources</h2>
+  <ul class="src">
+    <li>MIT NANDA, <em>The GenAI Divide: State of AI in Business 2025</em> (July 2025). About 300 public AI initiatives, 52 interviews and 153 survey responses.</li>
+    <li>The four areas map to the four layers of the Context Stack in Part 2: Foundation, Intelligence, Capability and Oversight.</li>
+  </ul>
+</div></div>
 
-DIMENSION SCORES
-================
-`;
-            
-            for (const [dimension, score] of Object.entries(scores)) {
-                const rating = getRating(parseFloat(score));
-                const ratingText = rating === 'red' ? 'CRITICAL' : rating === 'yellow' ? 'BUILDING' : 'STRONG';
-                report += `${dimension}: ${score}/5.0 (${ratingText})\n`;
-            }
-            
-            report += `\nOVERALL AVERAGE: ${avgScore.toFixed(1)}/5.0\n\n`;
-            
-            report += `INTERPRETATION
-==============
-`;
-            
-            if (avgScore < 2.6) {
-                report += `Status: CRITICAL GAPS - High Risk of AI Failure
+<footer class="band"><div class="wrap">
+  Making AI Work, a series by Thomas Larson. <a href="https://thomaslarson.carrd.co">Follow the series</a>. <a href="https://www.linkedin.com/in/thomas-larson-211a1981/">Connect on LinkedIn</a>. Next: <a href="context-stack.html">Part 2, The Context Stack</a>.
+</div></footer>
 
-Your organization faces significant context readiness challenges. Without addressing these fundamentals, AI investments are likely to fail to deliver measurable ROI.
+<script>
+{
+const dims=[
+ {n:"Data integration and access",layer:"Foundation",d:"Can AI reach clean, current data?",
+  q:[["Critical data sources are connected and reachable by AI systems",["Siloed","Some APIs","Partly","Mostly","Fully"]],
+     ["Data quality across our key sources",["Poor","Basic","Moderate","Good","Excellent"]],
+     ["Systems share context with each other in real time",["No","Limited","Some","Mostly","Yes"]],
+     ["How fresh the data reaching AI systems is",["Days old","Hours","Minutes","Near real time","Real time"]]]},
+ {n:"Organizational alignment",layer:"Intelligence",d:"Do people and processes know what AI needs?",
+  q:[["Stakeholders understand what AI needs to work",["No","Minimal","Partial","Good","Strong"]],
+     ["Workflows and business processes are written down",["No","Minimal","Partial","Good","Thorough"]],
+     ["Executive sponsorship for AI",["None","Passive","Moderate","Active","Champion"]],
+     ["AI roles and responsibilities are defined",["Unclear","Informal","Defined","Clear","Dedicated"]]]},
+ {n:"System architecture",layer:"Capability",d:"Can your systems let AI act safely?",
+  q:[["Infrastructure is built for AI context needs",["Legacy","Some updates","Partial","Mostly","Purpose-built"]],
+     ["APIs are documented and standardized",["No","Minimal","Partial","Mostly","Fully"]],
+     ["Scale is planned for",["No","Limited","Planned","Built in","Enterprise-grade"]],
+     ["AI systems are observed and monitored",["None","Basic logs","Some metrics","Good dashboards","Full"]]]},
+ {n:"Governance and quality",layer:"Oversight",d:"Do you know when AI is wrong?",
+  q:[["Quality standards exist for AI outputs",["None","Informal","Defined","Enforced","Automated"]],
+     ["AI performance is monitored over time",["None","Ad hoc","Regular reviews","Continuous","Real time"]],
+     ["There’s a process to improve AI over time",["None","Reactive","Planned","Systematic","Self-improving"]],
+     ["Compliance and audit are covered",["None","Minimal","Basic","Good","Full"]]]}
+];
+const bands=[
+ {min:0,n:"Not ready yet",t:"AI will run on thin or stale context. Fix the foundation before adding pilots."},
+ {min:40,n:"Building the foundation",t:"Pilots can work in a narrow lane. Scaling them will expose the weakest layer first."},
+ {min:60,n:"Ready to pilot",t:"Strong enough for governed pilots with clear success measures and a path to production."},
+ {min:75,n:"Ready to scale",t:"Context, systems and oversight can carry AI across teams. Focus on measuring ROI."}
+];
+const next={
+ Foundation:"Start with data access: pick the two sources your first use case can’t work without and make them reachable and current.",
+ Intelligence:"Start with people and process: name an AI product owner and write down the workflow your first use case will change.",
+ Capability:"Start with systems: document the APIs your use case calls and add monitoring that tracks accuracy, not just uptime.",
+ Oversight:"Start with oversight: set quality standards for AI outputs and a regular review, so you know when it’s wrong."
+};
+const h=window.claude?.hot;
+let ans=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-IMMEDIATE ACTIONS REQUIRED:
-- Conduct executive stakeholder alignment workshop
-- Pause new AI pilots until foundational gaps addressed
-- Assign ownership for context capability building
-- Consider engaging external expertise
-`;
-            } else if (avgScore < 4.0) {
-                report += `Status: BUILDING BLOCKS IN PLACE - Tactical Gaps Remain
-
-Your organization has made progress but significant gaps could limit scale. You are positioned for selective pilot success but not yet ready for production deployment at scale.
-
-RECOMMENDED NEXT STEPS:
-- Prioritize improvements in lowest-scoring dimensions
-- Document and standardize successful practices
-- Select constrained pilot use cases
-- Build measurement framework
-`;
-            } else {
-                report += `Status: STRONG FOUNDATION - Ready to Scale
-
-Your organization demonstrates context readiness capabilities that position you among AI leaders. You have fundamentals in place to move from pilots to production.
-
-RECOMMENDED NEXT STEPS:
-- Expand successful pilots to broader deployment
-- Document and scale best practices
-- Build Center of Excellence
-- Explore advanced capabilities
-`;
-            }
-            
-            report += `\n\nABOUT THIS ASSESSMENT
-=====================
-Part of the "Making AI Work" series by Thomas Larson
-Enterprise AI Strategy focused on closing the deployment-to-value gap
-
-For more insights: linkedin.com/in/thomas-larson-211a1981
-Next in series: "The Context Stack - Your AI's Operating System"
-`;
-            
-            // Create download
-            const blob = new Blob([report], { type: 'text/plain' });
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'Context_Readiness_Scorecard_Results.txt';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            window.URL.revokeObjectURL(url);
-        }
-        
-        function resetAssessment() {
-            document.getElementById('assessmentForm').reset();
-            document.getElementById('results').classList.remove('show');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-    </script>
+function draw(){
+  let k=0;
+  $("qs").innerHTML=dims.map((d,di)=>`<section class="dim"><div class="dh"><span class="num">${di+1}</span><h2>${d.n}</h2><p>${d.d} Context Stack layer: ${d.layer}.</p></div>`+
+   d.q.map(([text,o])=>{const i=k++;return `<fieldset><legend>${text}</legend><div class="opts">`+
+     o.map((lab,v)=>`<label><input type="radio" name="q${i}" id="q${i}-${v+1}" value="${v+1}"${ans[i]===v+1?" checked":""}><b>${v+1}</b>${lab}</label>`).join("")+
+     `</div></fieldset>`}).join("")+`</section>`).join("");
+  $("key").innerHTML=bands.map((b,i)=>`<div data-i="${i}"><b>${b.min}–${i<3?bands[i+1].min-1:100}</b><span>${b.n}</span><p>${b.t}</p></div>`).join("");
+}
+function calc(){
+  const per=dims.map((d,di)=>{const v=ans.slice(di*4,di*4+4).filter(Boolean);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0});
+  const done=ans.filter(Boolean).length;
+  const sum=ans.reduce((a,b)=>a+(b||0),0);
+  const total=done?Math.round((sum-done)/(done*4)*100):0;
+  const bi=bands.reduce((r,b,i)=>total>=b.min?i:r,0);
+  const answered=per.map((p,i)=>({p,i})).filter(x=>x.p>0);
+  const weak=answered.length?answered.reduce((a,b)=>b.p<a.p?b:a).i:-1;
+  $("total").textContent=total;
+  $("bandname").textContent=done?bands[bi].n:"Answer to see your score";
+  $("bandtxt").textContent=done?bands[bi].t+(done<16?` Based on ${done} of 16 answers.`:""):"";
+  $("rows").innerHTML=dims.map((d,i)=>`<div class="row${i===weak?" weak":""}"><div class="lab"><span>${d.layer}</span><span>${per[i]?per[i].toFixed(1):"–"} / 5</span></div><div class="track"><div class="fill" style="width:${per[i]/5*100}%"></div></div></div>`).join("");
+  if(weak>=0){$("nexth").textContent=`Your weakest layer: ${dims[weak].layer}`;$("nextp").textContent=next[dims[weak].layer];}
+  else{$("nexth").textContent="";$("nextp").textContent="";}
+  document.querySelectorAll("#key div").forEach(el=>el.classList.toggle("on",done>0&&+el.dataset.i===bi));
+  return {per,total,bi,weak,done};
+}
+function start(data){
+  ans=Array.isArray(data?.ans)&&data.ans.length===16?data.ans:Array(16).fill(0);
+  draw();calc();
+  $("qs").addEventListener("change",e=>{const m=/^q(\d+)$/.exec(e.target.name||"");if(!m)return;ans[+m[1]]=+e.target.value;calc();});
+  $("reset").addEventListener("click",()=>{ans=Array(16).fill(0);draw();calc();$("note").textContent="Cleared. Rate each statement to see your score.";});
+  $("dl").addEventListener("click",()=>{
+    const r=calc();
+    if(r.done<16){$("note").textContent=`Answer all 16 statements first. ${16-r.done} to go.`;return;}
+    const keys=["Data Integration","Organizational Alignment","System Architecture","Governance"];
+    const rate=v=>v<2.6?"CRITICAL":v<4?"BUILDING":"STRONG";
+    const avg=r.per.reduce((a,b)=>a+b,0)/4;
+    let t=`CONTEXT READINESS SCORECARD - RESULTS\n============================================\n\nOrganization: [Your Company]\nDate: ${new Date().toLocaleDateString()}\nCompleted by: [Your Name]\n\nDIMENSION SCORES\n================\n`;
+    t+=keys.map((k,i)=>`${k}: ${r.per[i].toFixed(1)}/5.0 (${rate(r.per[i])})`).join("\n");
+    t+=`\n\nOVERALL AVERAGE: ${avg.toFixed(1)}/5.0\nREADINESS SCORE: ${r.total}/100 (${bands[r.bi].n})\n\nINTERPRETATION\n==============\n${bands[r.bi].t}\n\nWeakest layer: ${dims[r.weak].layer}. ${next[dims[r.weak].layer]}\n\nABOUT THIS ASSESSMENT\n=====================\nPart of the "Making AI Work" series by Thomas Larson\nFor more insights: linkedin.com/in/thomas-larson-211a1981\nNext in series: "The Context Stack - Your AI's Operating System"\n`;
+    const u=URL.createObjectURL(new Blob([t],{type:"text/plain"}));
+    const a=document.createElement("a");a.href=u;a.download="Context_Readiness_Scorecard_Results.txt";document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(u),1000);
+    $("note").textContent="Downloaded. Import it into Part 2 for your layer-by-layer readout.";
+  });
+  $("copy").addEventListener("click",()=>{
+    const r=calc();
+    const txt=`Context Readiness Scorecard\nScore: ${r.total} of 100 (${r.done?bands[r.bi].n:"not scored"})\n`+dims.map((d,i)=>`${d.layer} (${d.n}): ${r.per[i]?r.per[i].toFixed(1):"-"} / 5`).join("\n")+(r.weak>=0?`\nWeakest layer: ${dims[r.weak].layer}. ${next[dims[r.weak].layer]}`:"");
+    navigator.clipboard.writeText(txt).then(()=>{$("note").textContent="Results copied.";},()=>{$("note").textContent="Couldn’t copy here. Select the results panel and copy it instead.";});
+  });
+  h?.snapshot(()=>({ans}));
+}
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
 </body>
 </html>
